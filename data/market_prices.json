@@ -1,0 +1,107 @@
+[
+  {
+    "cropName": "Onion",
+    "currentPrice": 2500,
+    "previousPrice": 2450,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.499Z"
+  },
+  {
+    "cropName": "Tomato",
+    "currentPrice": 1500,
+    "previousPrice": 1550,
+    "trend": "down",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Potato",
+    "currentPrice": 1200,
+    "previousPrice": 1200,
+    "trend": "flat",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Rice",
+    "currentPrice": 2200,
+    "previousPrice": 2180,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Wheat",
+    "currentPrice": 1950,
+    "previousPrice": 1920,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Corn",
+    "currentPrice": 1800,
+    "previousPrice": 1820,
+    "trend": "down",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Cotton",
+    "currentPrice": 6200,
+    "previousPrice": 6150,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Sugarcane",
+    "currentPrice": 350,
+    "previousPrice": 345,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Banana",
+    "currentPrice": 3000,
+    "previousPrice": 2950,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Coconut",
+    "currentPrice": 4000,
+    "previousPrice": 4100,
+    "trend": "down",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Groundnut",
+    "currentPrice": 5500,
+    "previousPrice": 5450,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Chili",
+    "currentPrice": 8000,
+    "previousPrice": 8200,
+    "trend": "down",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Turmeric",
+    "currentPrice": 7200,
+    "previousPrice": 7100,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Carrot",
+    "currentPrice": 2400,
+    "previousPrice": 2420,
+    "trend": "down",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  },
+  {
+    "cropName": "Cabbage",
+    "currentPrice": 1500,
+    "previousPrice": 1480,
+    "trend": "up",
+    "lastUpdated": "2026-06-14T07:45:58.501Z"
+  }
+]

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Agro Connect - Farmer Marketplace & Leaf Diagnostics</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Main Header Navigation -->
+  <header class="glass-panel">
+    <div class="header-container">
+      <div class="logo-section">
+        <i class="fas fa-seedling logo-icon"></i>
+        <span class="logo-text" data-i18n="logo-text">Smart Agro Connect</span>
+      </div>
+      
+      <!-- Utility section -->
+      <div class="header-utils">
+        <button class="btn btn-outline back-btn" id="global-back-btn" onclick="handleBackNavigation()" style="display:none; gap:0.4rem; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem">
+          <i class="fas fa-arrow-left"></i> <span data-i18n="back">Back</span>
+        </button>
+        <div class="realtime-clock" id="live-clock">
+          <i class="fas fa-clock"></i> Sunday, June 14, 2026 at 11:20:00 AM
+        </div>
+        
+        <!-- Theme Switcher -->
+        <button class="btn-theme-toggle" id="theme-toggle" data-i18n-title="theme-toggle-title" title="Toggle Dark/Light Mode">
+          <i class="fas fa-moon"></i>
+        </button>
+
+        <!-- Language Switcher Dropdown -->
+        <div class="lang-switcher-container">
+          <button class="btn-lang-toggle" id="lang-toggle-btn">
+            <span>🇬🇧 EN</span> <i class="fas fa-chevron-down" style="font-size: 0.75rem"></i>
+          </button>
+          <div class="lang-dropdown-menu" id="lang-dropdown">
+            <button class="lang-dropdown-item active" data-lang="en">🇬🇧 English</button>
+            <button class="lang-dropdown-item" data-lang="ta">🇮🇳 தமிழ்</button>
+          </div>
+        </div>
+
+        <!-- Cart Trigger (Visible to buyers/logged-in users) -->
+        <button class="btn-theme-toggle" id="cart-btn" onclick="toggleCartModal()" data-i18n-title="cart-btn-title" title="View Cart">
+          <i class="fas fa-shopping-basket"></i>
+          <span class="cart-badge" id="cart-badge-count" style="display:none">0</span>
+        </button>
+
+        <!-- Auth Navigation Profile / Login buttons -->
+        <div class="auth-nav-buttons" id="auth-action-buttons">
+          <button class="btn btn-outline" onclick="openModal('login-modal')" data-i18n="login">Login</button>
+          <button class="btn btn-primary" onclick="openModal('register-modal')" data-i18n="register">Register</button>
+        </div>
+
+        <div class="auth-nav-buttons" id="auth-profile-section" style="display:none; gap:1.2rem">
+          <div style="text-align: right">
+            <div id="user-profile-name" style="font-weight:700; font-size:0.95rem">Farmer Ramesh</div>
+            <div style="display:flex; justify-content: flex-end; align-items:center; gap:0.4rem">
+              <span id="user-profile-role" style="font-size:0.7rem; background:var(--accent-light); color:var(--accent); padding:0.1rem 0.4rem; border-radius:10px; font-weight:700">FARMER</span>
+              <span id="user-profile-balance" style="font-size:0.85rem; font-weight:600; color:var(--text-primary)">₹12,400</span>
+            </div>
+          </div>
+          <button class="btn btn-outline" style="border-color:#ef4444; color:#ef4444" onclick="handleLogout()" data-i18n="logout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub Navbar Tab Selector -->
+    <nav class="navbar">
+      <ul class="nav-links glass-panel">
+        <li><a href="#home" class="active"><i class="fas fa-home"></i> <span data-i18n="nav-home">Home</span></a></li>
+        <li><a href="#prices"><i class="fas fa-chart-line"></i> <span data-i18n="nav-prices">Market Prices</span></a></li>
+        <li><a href="#buy"><i class="fas fa-shopping-cart"></i> <span data-i18n="nav-buy">Buy Products</span></a></li>
+        <li id="nav-sell-tab" style="display:none"><a href="#sell" onclick="openModal('sell-modal')"><i class="fas fa-plus-circle"></i> <span data-i18n="nav-sell">Sell Products</span></a></li>
+        <li id="nav-dashboard-tab" style="display:none"><a href="#dashboard"><i class="fas fa-columns"></i> <span data-i18n="nav-dashboard">Dashboard</span></a></li>
+        <li><a href="#schemes"><i class="fas fa-landmark"></i> <span data-i18n="nav-schemes">Government Schemes</span></a></li>
+        <li><a href="#contact"><i class="fas fa-envelope"></i> <span data-i18n="nav-contact">Contact</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Scrolling Commodity Ticker -->
+  <div class="ticker-wrap" id="commodity-ticker-wrap">
+    <div class="ticker" id="commodity-ticker">
+      <!-- Scrolling prices populated by JS -->
+    </div>
+  </div>
+
+  <!-- Main Content App Views -->
+  <main>
+
+    <!-- 1. HOME LANDING VIEW -->
+    <section id="home" class="app-section active">
+      <div class="hero-section glass-panel">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-text">
+            <h1 data-i18n="hero-title">Direct From Farmer To Your Home</h1>
+            <p data-i18n="hero-p">Buy fresh farm products directly from farmers at the best market prices.</p>
+            <div class="hero-actions">
+              <a href="#buy" class="btn btn-primary"><i class="fas fa-shopping-basket"></i> <span data-i18n="hero-shop-now">Shop Now</span></a>
+              <a href="#prices" class="btn btn-outline-white"><i class="fas fa-chart-line"></i> <span data-i18n="hero-explore-prices">Explore Market Prices</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature highlight grids -->
+      <div class="features-grid">
+        <div class="feature-card glass-panel" onclick="window.location.hash='#prices'">
+          <div class="feature-icon-wrapper"><i class="fas fa-chart-bar"></i></div>
+          <h3 data-i18n="feat-live-price-title">Live Price Intel</h3>
+          <p data-i18n="feat-live-price-desc">Monitor real-time market trading crop rates. Check historical indexes via visual graphs before locking in crop listings.</p>
+        </div>
+
+        <div class="feature-card glass-panel" onclick="window.location.hash='#buy'">
+          <div class="feature-icon-wrapper"><i class="fas fa-shipping-fast"></i></div>
+          <h3 data-i18n="feat-direct-title">Direct Trading</h3>
+          <p data-i18n="feat-direct-desc">Connecting crop growers directly with wholesale buyers. Place orders directly, securely, and manage shipment delivery tracking.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMMODITY PRICES VIEW -->
+    <section id="prices" class="app-section">
+      <div class="section-header">
+        <h2 data-i18n="price-title">Commodity Market Trading Index</h2>
+        <p data-i18n="price-desc">Dynamic live price ticks per Quintal (100 kg). Prices simulate real-time agricultural auction fluctuations.</p>
+      </div>
+      <div class="market-grid">
+        <div class="prices-container" id="price-cards-container">
+          <!-- Price cards injected by app.js -->
+        </div>
+        
+        <div style="display:flex; flex-direction:column; gap:2rem">
+          <!-- Historical Line Chart -->
+          <div class="chart-card glass-panel">
+            <div class="chart-card-header" style="flex-wrap: wrap; gap: 1rem">
+              <h3 data-i18n="history-title">Crop Historical Analytics</h3>
+              <div style="display:flex; gap:0.5rem; align-items:center">
+                <div class="chart-interval-tabs" id="chart-interval-tabs" style="display:flex; gap:0.2rem; background:var(--accent-light); padding:0.2rem; border-radius:10px; border:1px solid var(--glass-border)">
+                  <button class="btn-interval active" data-interval="daily" style="background:none; border:none; padding:0.3rem 0.6rem; font-size:0.75rem; font-weight:700; color:var(--accent); cursor:pointer; border-radius:6px" data-i18n="chart-daily">Daily</button>
+                  <button class="btn-interval" data-interval="weekly" style="background:none; border:none; padding:0.3rem 0.6rem; font-size:0.75rem; font-weight:700; color:var(--text-secondary); cursor:pointer; border-radius:6px" data-i18n="chart-weekly">Weekly</button>
+                  <button class="btn-interval" data-interval="monthly" style="background:none; border:none; padding:0.3rem 0.6rem; font-size:0.75rem; font-weight:700; color:var(--text-secondary); cursor:pointer; border-radius:6px" data-i18n="chart-monthly">Monthly</button>
+                </div>
+                <select class="chart-crop-select" id="history-crop-select" style="margin-left:0.5rem">
+                  <option value="Rice">Rice</option>
+                  <option value="Wheat">Wheat</option>
+                  <option value="Corn">Corn</option>
+                  <option value="Cotton">Cotton</option>
+                  <option value="Sugarcane">Sugarcane</option>
+                  <option value="Tomato">Tomato</option>
+                  <option value="Onion">Onion</option>
+                  <option value="Potato">Potato</option>
+                  <option value="Banana">Banana</option>
+                  <option value="Coconut">Coconut</option>
+                  <option value="Groundnut">Groundnut</option>
+                  <option value="Chili">Chili</option>
+                  <option value="Turmeric">Turmeric</option>
+                  <option value="Carrot">Carrot</option>
+                  <option value="Cabbage">Cabbage</option>
+                </select>
+              </div>
+            </div>
+            <div style="height: 250px; position: relative">
+              <canvas id="price-trend-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Top Gainers / Losers Dashboard Widget -->
+          <div class="gainers-losers-widget glass-panel" style="padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem">
+            <div>
+              <h4 style="font-size:1.1rem; color:var(--emerald-600); margin-bottom:1rem; display:flex; align-items:center; gap:0.4rem"><i class="fas fa-arrow-trend-up"></i> <span data-i18n="top-gainers">Top Gainers</span></h4>
+              <ul id="top-gainers-list" style="list-style:none; display:flex; flex-direction:column; gap:0.6rem">
+                <!-- Injected by JS -->
+              </ul>
+            </div>
+            <div style="border-left: 1px solid var(--border-color); padding-left: 1.5rem">
+              <h4 style="font-size:1.1rem; color:#ef4444; margin-bottom:1rem; display:flex; align-items:center; gap:0.4rem"><i class="fas fa-arrow-trend-down"></i> <span data-i18n="top-losers">Top Losers</span></h4>
+              <ul id="top-losers-list" style="list-style:none; display:flex; flex-direction:column; gap:0.6rem">
+                <!-- Injected by JS -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GOVERNMENT SCHEMES VIEW -->
+    <section id="schemes" class="app-section">
+      <div class="section-header">
+        <h2 data-i18n="schemes-title">Government Schemes for Farmers</h2>
+        <p data-i18n="schemes-desc">Explore popular Indian agricultural schemes, check eligibility, and apply directly.</p>
+      </div>
+
+      <div class="schemes-layout">
+        <!-- Left Column: Filter & Search and Schemes Grid -->
+        <div class="schemes-main">
+          <div class="market-filters glass-panel" style="padding: 1rem; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 1rem">
+            <input type="text" class="filter-input" id="scheme-search" data-i18n-placeholder="scheme-search-placeholder" placeholder="Search schemes...">
+            <div class="scheme-filters-buttons" style="display:flex; flex-wrap:wrap; gap:0.5rem; width:100%">
+              <button class="btn btn-outline active" data-filter="all" data-i18n="scheme-filter-all">All Schemes</button>
+              <button class="btn btn-outline" data-filter="central" data-i18n="scheme-filter-central">Central Govt</button>
+              <button class="btn btn-outline" data-filter="state" data-i18n="scheme-filter-state">State Govt</button>
+              <button class="btn btn-outline" data-filter="insurance" data-i18n="scheme-filter-insurance">Insurance</button>
+              <button class="btn btn-outline" data-filter="loan" data-i18n="scheme-filter-loan">Loans</button>
+              <button class="btn btn-outline" data-filter="subsidy" data-i18n="scheme-filter-subsidy">Subsidies</button>
+            </div>
+          </div>
+
+          <div class="schemes-grid" id="schemes-cards-container">
+            <!-- Dynamic schemes card listings injected by JS -->
+          </div>
+        </div>
+
+        <!-- Right Column: Sidebar favorites & bulletin boards -->
+        <div class="schemes-sidebar">
+          <div class="glass-panel sidebar-widget" style="padding: 1.5rem; margin-bottom: 2rem">
+            <h3 style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; font-size:1.15rem">
+              <i class="fas fa-star" style="color: #f59e0b"></i>
+              <span data-i18n="bookmarks-title">Bookmarked Schemes</span>
+            </h3>
+            <ul id="bookmarked-schemes-list" style="list-style:none; display:flex; flex-direction:column; gap:0.8rem">
+              <!-- Starred schemes -->
+            </ul>
+          </div>
+
+          <div class="glass-panel sidebar-widget" style="padding: 1.5rem; margin-bottom: 2rem">
+            <h3 style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; font-size:1.15rem">
+              <i class="fas fa-bell" style="color: var(--accent)"></i>
+              <span data-i18n="updates-title">New Scheme Updates</span>
+            </h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem; font-size:0.9rem; color:var(--text-secondary)">
+              <li style="border-bottom:1px dashed var(--border-color); padding-bottom:0.5rem" data-i18n="update-bulletin-1">PM-KISAN 17th installment registration is now open. Apply before the deadline.</li>
+              <li data-i18n="update-bulletin-2">PM Fasal Bima Yojana Kharif crop registration deadline extended to July 31.</li>
+            </ul>
+          </div>
+
+          <div class="glass-panel sidebar-widget" style="padding: 1.5rem">
+            <h3 style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; font-size:1.15rem">
+              <i class="fas fa-bullhorn" style="color:#3b82f6"></i>
+              <span data-i18n="announcements-title">Latest Announcements</span>
+            </h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem; font-size:0.9rem; color:var(--text-secondary)">
+              <li style="border-bottom:1px dashed var(--border-color); padding-bottom:0.5rem" data-i18n="announcement-1">Agriculture Infrastructure Fund surpasses 10,000 crores in loans disbursed.</li>
+              <li data-i18n="announcement-2">New sub-scheme launched under PMKSY for desertification control.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BUYER MARKETPLACE VIEW -->
+    <section id="buy" class="app-section">
+      <div class="section-header">
+        <h2 data-i18n="buy-title">Crop Marketplace Listings</h2>
+        <p data-i18n="buy-desc">Direct wholesale purchasing from regional farming cooperatives. No middlemen commissions.</p>
+      </div>
+
+      <!-- Marketplace Filters -->
+      <div class="market-filters glass-panel" style="padding: 1rem">
+        <input type="text" class="filter-input" id="search-filter" data-i18n-placeholder="search-placeholder" placeholder="Search crop harvest (e.g. Rice, Onion)...">
+        <input type="text" class="filter-input" id="location-filter" data-i18n-placeholder="location-placeholder" placeholder="Filter location (e.g. Punjab, Bihar)...">
+        <select class="filter-input form-select" id="price-filter">
+          <option value="" data-i18n="price-filter-all">Filter Max Price (All)</option>
+          <option value="50" data-i18n="price-filter-50">₹50 / kg and under</option>
+          <option value="100" data-i18n="price-filter-100">₹100 / kg and under</option>
+          <option value="200" data-i18n="price-filter-200">₹200 / kg and under</option>
+        </select>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="marketplace-grid" id="marketplace-grid">
+        <!-- Products injected by app.js -->
+      </div>
+    </section>
+
+    <!-- 5. FARMER PRODUCT SELLING GATEWAY (DUMMY SECTION THAT TRIGGERS MODAL ON NAVCLICK) -->
+    <section id="sell" class="app-section">
+      <div class="glass-panel" style="padding: 4rem; text-align:center; max-width:600px; margin: 2rem auto">
+        <i class="fas fa-store-slash" style="font-size:4rem; color:var(--accent); margin-bottom:1.5rem"></i>
+        <h2 data-i18n="ready-to-sell">Ready to Sell Your Harvest?</h2>
+        <p style="color:var(--text-secondary); margin-bottom:2rem; line-height:1.6" data-i18n="ready-to-sell-desc">List your crop quantity, location, contact, and upload photos. Listings are instantly broadcasted to buyers statewide.</p>
+        <button class="btn btn-primary" onclick="openModal('sell-modal')"><i class="fas fa-plus-circle"></i> <span data-i18n="create-listing-btn">Create Crop Listing</span></button>
+      </div>
+    </section>
+
+    <!-- 6. DASHBOARDS MAIN SECTION (DYNAMIC DEPENDING ON LOGGED ROLE) -->
+    <section id="dashboard" class="app-section">
+      
+      <!-- ROLE: FARMER DASHBOARD -->
+      <div id="dashboard-farmer-section" style="display:none">
+        <div class="section-header">
+          <h2 data-i18n="farmer-dashboard-title">Farmer Sales Dashboard</h2>
+          <p data-i18n="farmer-dashboard-desc">Track your listed items, update shipment logistics, and analyze monthly trading revenue.</p>
+        </div>
+        <!-- Stats cards -->
+        <div class="dashboard-grid">
+          <div class="stat-card glass-panel">
+            <div class="stat-icon"><i class="fas fa-box"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-sales-orders">Sales Orders</h4>
+              <div class="stat-number" id="farm-total-sales">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-wallet-revenue">Wallet Revenue</h4>
+              <div class="stat-number" id="farm-revenue">₹0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="color:#f59e0b; background:rgba(245,158,11,0.15)"><i class="fas fa-shipping-fast"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-pending-shipments">Pending Shipments</h4>
+              <div class="stat-number" id="farm-pending">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="color:#10b981; background:rgba(16,185,129,0.15)"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-deliveries-met">Deliveries Met</h4>
+              <div class="stat-number" id="farm-completed">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Visual Panels -->
+        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; margin-bottom:3rem">
+          <div class="chart-card glass-panel" style="height:320px">
+            <h3 data-i18n="chart-monthly-payout">Monthly Payout Revenue (₹)</h3>
+            <div style="height:230px; position:relative; margin-top:1rem">
+              <canvas id="revenue-chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card glass-panel" style="height:320px">
+            <h3 data-i18n="chart-crop-share">Crop Order Share (kg)</h3>
+            <div style="height:230px; position:relative; margin-top:1rem">
+              <canvas id="sales-distribution-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sales table -->
+        <div class="table-card glass-panel">
+          <h3 style="margin-bottom:1.2rem" data-i18n="incoming-orders-title">Incoming Crop Orders</h3>
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th data-i18n="table-th-order-id">Order ID</th>
+                <th data-i18n="table-th-crop-listing">Crop Listing</th>
+                <th data-i18n="table-th-quantity">Quantity</th>
+                <th data-i18n="table-th-total-value">Total Value</th>
+                <th data-i18n="table-th-buyer">Buyer Customer</th>
+                <th data-i18n="table-th-shipping-status">Shipping Status</th>
+                <th data-i18n="table-th-logistic-actions">Logistic Actions</th>
+              </tr>
+            </thead>
+            <tbody id="farmer-sales-tbody">
+              <!-- Farmer Sales rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Farm Profile Details Form -->
+        <div class="table-card glass-panel" style="margin-top: 2rem">
+          <h3 style="margin-bottom:1.2rem" data-i18n="farm-profile-title">Farm Profile Details</h3>
+          <form id="farm-address-form">
+            <div class="profile-grid">
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-farmname">Farm Name</label>
+                <input type="text" class="form-control" id="profile-farm-name" placeholder="e.g. Green Valley Farms">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-mobile">Mobile Number</label>
+                <input type="text" class="form-control" id="profile-farm-mobile" placeholder="e.g. +91 99887 76655">
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1">
+                <label class="form-label" data-i18n="label-profile-street">Farm Address / Street</label>
+                <input type="text" class="form-control" id="profile-farm-street" placeholder="e.g. House No 45, Main Road">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-city">Village/City</label>
+                <input type="text" class="form-control" id="profile-farm-city" placeholder="e.g. Ludhiana">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-district">District</label>
+                <input type="text" class="form-control" id="profile-farm-district" placeholder="e.g. Ludhiana">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-state">State</label>
+                <input type="text" class="form-control" id="profile-farm-state" placeholder="e.g. Punjab">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-pincode">Pincode</label>
+                <input type="text" class="form-control" id="profile-farm-pincode" placeholder="e.g. 141001">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem" data-i18n="btn-save-profile">Save Profile Address</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ROLE: BUYER DASHBOARD -->
+      <div id="dashboard-buyer-section" style="display:none">
+        <div class="section-header">
+          <h2 data-i18n="buyer-dashboard-title">Buyer Dashboard & Wallet</h2>
+          <p data-i18n="buyer-dashboard-desc">Oversee purchase checkout tracking, check order shipment timelines, and reload wallet balance.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="stat-card glass-panel">
+            <div class="stat-icon"><i class="fas fa-dolly"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-orders-placed">Orders Placed</h4>
+              <div class="stat-number" id="buyer-total-orders">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon"><i class="fas fa-credit-card"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-total-investment">Total Investment</h4>
+              <div class="stat-number" id="buyer-total-spent">₹0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="color:#3b82f6; background:rgba(59,130,246,0.15)"><i class="fas fa-box-open"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-in-transit">In-Transit Delivery</h4>
+              <div class="stat-number" id="buyer-active-deliveries">0</div>
+            </div>
+          </div>
+          <div class="stat-card glass-panel" style="cursor:pointer" onclick="triggerTopupModal()">
+            <div class="stat-icon" style="color:#10b981; background:rgba(16,185,129,0.15)"><i class="fas fa-plus"></i></div>
+            <div class="stat-details">
+              <h4 data-i18n="stat-wallet-topup">Wallet Topup</h4>
+              <div class="stat-number" style="font-size:1.15rem; color:var(--accent)" data-i18n="stat-add-funds">Add simulated funds</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card glass-panel">
+          <h3 style="margin-bottom:1.2rem" data-i18n="purchase-history-title">Purchases Order History</h3>
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th data-i18n="table-th-order-id">Order ID</th>
+                <th data-i18n="table-th-crop-listing">Crop Listing</th>
+                <th data-i18n="table-th-quantity">Quantity</th>
+                <th data-i18n="table-th-paid-amount">Paid Amount</th>
+                <th data-i18n="table-th-seller-farmer">Seller Farmer</th>
+                <th data-i18n="table-th-shipping-status">Shipment Status</th>
+                <th data-i18n="table-th-control-actions">Control Actions</th>
+              </tr>
+            </thead>
+            <tbody id="buyer-orders-tbody">
+              <!-- Buyer purchases rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Default Delivery Profile Form -->
+        <div class="table-card glass-panel" style="margin-top: 2rem">
+          <h3 style="margin-bottom:1.2rem" data-i18n="delivery-profile-title">Default Delivery Profile</h3>
+          <form id="buyer-address-form">
+            <div class="profile-grid">
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-checkout-name">Full Name</label>
+                <input type="text" class="form-control" id="profile-buyer-name" placeholder="e.g. Ramesh Singh">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-mobile">Mobile Number</label>
+                <input type="text" class="form-control" id="profile-buyer-mobile" placeholder="e.g. +91 99887 76655">
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1">
+                <label class="form-label" data-i18n="label-profile-street-buyer">House/Street Address</label>
+                <input type="text" class="form-control" id="profile-buyer-street" placeholder="e.g. House No 45, Main Road">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-city">Village/City</label>
+                <input type="text" class="form-control" id="profile-buyer-city" placeholder="e.g. Ludhiana">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-district">District</label>
+                <input type="text" class="form-control" id="profile-buyer-district" placeholder="e.g. Ludhiana">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-state">State</label>
+                <input type="text" class="form-control" id="profile-buyer-state" placeholder="e.g. Punjab">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="label-profile-pincode">Pincode</label>
+                <input type="text" class="form-control" id="profile-buyer-pincode" placeholder="e.g. 141001">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem" data-i18n="btn-save-profile">Save Profile Address</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ROLE: ADMIN DASHBOARD PANEL -->
+      <div id="dashboard-admin-section" style="display:none">
+        <div class="section-header">
+          <h2 data-i18n="admin-dashboard-title">System Control Panel (Admin)</h2>
+          <p data-i18n="admin-dashboard-desc">Monitor user accounts, check crop marketplace listings, audit transactions, and download system reports.</p>
+        </div>
+
+        <!-- Download Reports Button -->
+        <div style="text-align: right; margin-bottom: 2rem">
+          <button class="btn btn-primary" id="btn-download-pdf"><i class="fas fa-download"></i> <span data-i18n="btn-download-pdf-report">Generate & Download System Report (PDF)</span></button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2.5rem; margin-bottom:3rem">
+          <!-- User Management Table -->
+          <div class="table-card glass-panel" style="margin-bottom:0">
+            <h3 data-i18n="admin-users-title">Registered User Accounts</h3>
+            <table class="panel-table" style="margin-top:1rem">
+              <thead>
+                <tr>
+                  <th data-i18n="table-th-id">ID</th>
+                  <th data-i18n="table-th-name">Name</th>
+                  <th data-i18n="table-th-email">Email</th>
+                  <th data-i18n="table-th-role">Access Role</th>
+                  <th data-i18n="table-th-balance">Balance</th>
+                  <th data-i18n="table-th-join-date">Join Date</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody">
+                <!-- User account profiles rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Product management table -->
+          <div class="table-card glass-panel" style="margin-bottom:0">
+            <h3 data-i18n="admin-products-title">Marketplace Crop Listings</h3>
+            <table class="panel-table" style="margin-top:1rem">
+              <thead>
+                <tr>
+                  <th data-i18n="table-th-image">Image</th>
+                  <th data-i18n="table-th-crop-listing">Crop Name</th>
+                  <th data-i18n="table-th-price">Price</th>
+                  <th data-i18n="table-th-stock">Stock</th>
+                  <th data-i18n="table-th-location">Location</th>
+                  <th data-i18n="table-th-seller">Seller</th>
+                  <th data-i18n="table-th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-tbody">
+                <!-- Crop listings audit rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- 7. CONTACT & SUPPORT CHANNELS VIEW -->
+    <section id="contact" class="app-section">
+      <div class="section-header">
+        <h2 data-i18n="contact-title">Reach Out / Support Desk</h2>
+        <p data-i18n="contact-desc">Get in touch with regional agro-extension networks or contact developers for support.</p>
+      </div>
+
+      <div class="contact-container">
+        <!-- Details Card -->
+        <div class="contact-info-card glass-panel">
+          <h3 data-i18n="contact-info-title">Smart Agro Connect Support</h3>
+          <p style="color:var(--text-secondary); margin-bottom:2.5rem; line-height:1.5" data-i18n="contact-info-p">For any assistance related to payment disputes, wallet balance reload failures, incorrect disease prediction reports, or administrative settings contact us.</p>
+          
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="contact-method-details">
+              <h4 data-i18n="contact-phone-title">Phone Helplines</h4>
+              <p data-i18n="contact-phone-detail">Toll-Free Support: 1800-420-AGRO (24x7)<br>SMS Queries: +91 98765 43210</p>
+            </div>
+          </div>
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-envelope-open-text"></i></div>
+            <div class="contact-method-details">
+              <h4 data-i18n="contact-email-title">Email Contacts</h4>
+              <p data-i18n="contact-email-detail">Support: support@smartagroconnect.org<br>Admin Office: operations@smartagroconnect.org</p>
+            </div>
+          </div>
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="contact-method-details">
+              <h4 data-i18n="contact-hq-title">Main Headquarters</h4>
+              <p data-i18n="contact-hq-detail">Smart Agro Connect HQ, Block 12, Pusa Institute Area, Rajendra Nagar, New Delhi - 110012, India</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weather Widget & Farming Tips Panel -->
+        <div class="contact-info-card glass-panel" style="display:flex; flex-direction:column; justify-content:space-between">
+          <div>
+            <h3 style="margin-bottom:1.5rem" data-i18n="weather-title">Regional Weather Conditions</h3>
+            <div class="glass-panel" id="weather-widget-details" style="padding:1.5rem; display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem">
+              <!-- Weather details dynamically injected by JS -->
+            </div>
+
+            <h3 style="margin-bottom:1.2rem" data-i18n="farming-tip-title">Daily Farming Tip</h3>
+            <div class="glass-panel" style="padding:1.2rem; background:rgba(16,185,129,0.06); border-color:var(--glass-border)">
+              <h4 style="color:var(--accent); font-size:1.05rem; margin-bottom:0.4rem"><i class="fas fa-lightbulb"></i> <span data-i18n="tip-header">Organic Weed Control</span></h4>
+              <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.5" data-i18n="tip-desc">Applying mulches such as straw, bark dust, or landscape fabrics around the crop base acts as a barrier that prevents sunlight from reaching weed seeds, reducing manual labor costs by up to 40%.</p>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top:1.5rem; margin-top:1.5rem">
+            <h4 style="margin-bottom:0.5rem" data-i18n="govt-schemes-title">Government Schemes Notice</h4>
+            <p style="font-size:0.85rem; color:var(--text-secondary)" data-i18n="govt-schemes-desc">PM-KISAN Scheme 17th Installment payouts have been credited. Check agricultural subsidy eligibility criteria on the official DBT portal.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Chat Support Widget Button -->
+  <button class="chat-widget-btn" onclick="toggleChatWidget()" data-i18n-title="chat-widget-title" title="Open Chat Support">
+    <i class="fas fa-comment-dots"></i>
+  </button>
+
+  <!-- Support Chat Client Box -->
+  <div class="chat-box-container glass-panel" id="chat-box-container">
+    <div class="chat-box-header">
+      <h4><i class="fas fa-robot"></i> <span data-i18n="agrobot-title">AgroBot Support</span></h4>
+      <i class="fas fa-times" onclick="toggleChatWidget()" style="cursor:pointer"></i>
+    </div>
+    <div class="chat-messages" id="chat-messages-container">
+      <div class="chat-msg chat-msg-bot" data-i18n="agrobot-welcome">
+        Hello! I am your Smart Agro assistant. How can I help you today?
+      </div>
+    </div>
+    <div class="chat-box-input-area">
+      <input type="text" class="chat-box-input" id="chat-input" data-i18n-placeholder="agrobot-input-placeholder" placeholder="Type a message...">
+      <button class="chat-box-send" id="chat-send-btn" data-i18n="agrobot-send">Send</button>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL POPUPS AND FORMS -->
+  <!-- ============================================================== -->
+  <div class="modal-overlay" id="modal-overlay">
+    
+    <!-- A. USER LOGIN MODAL -->
+    <div class="modal-content glass-panel" id="login-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('login-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-lock" style="color:var(--accent)"></i> <span data-i18n="modal-login-title">Login Account</span></h3>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-email">Email Address</label>
+          <input type="email" class="form-control" id="login-email" required placeholder="name@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-password">Password</label>
+          <input type="password" class="form-control" id="login-password" required placeholder="••••••••">
+        </div>
+        <div style="text-align: right; margin-bottom: 1rem">
+          <a href="#" style="font-size:0.8rem; color:var(--accent)" onclick="event.preventDefault(); openModal('forgot-modal')" data-i18n="forgot-pw-link">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center" data-i18n="btn-signin">Sign In</button>
+        <p style="font-size:0.85rem; text-align:center; color:var(--text-secondary); margin-top:1.5rem">
+          <span data-i18n="no-account">Don't have an account?</span> <a href="#" style="color:var(--accent); font-weight:600" onclick="event.preventDefault(); openModal('register-modal')" data-i18n="register-link">Register here</a>
+        </p>
+      </form>
+    </div>
+
+    <!-- B. USER REGISTRATION MODAL -->
+    <div class="modal-content glass-panel" id="register-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('register-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-user-plus" style="color:var(--accent)"></i> <span data-i18n="modal-register-title">Register Account</span></h3>
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-fullname">Full Name</label>
+          <input type="text" class="form-control" id="reg-name" required placeholder="e.g. Ramesh Singh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-email">Email Address</label>
+          <input type="email" class="form-control" id="reg-email" required placeholder="e.g. ramesh@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-password">Password</label>
+          <input type="password" class="form-control" id="reg-password" required placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-role">Marketplace Role</label>
+          <select class="form-control form-select" id="reg-role" required>
+            <option value="buyer" data-i18n="role-buyer-opt">Buyer (Commercial wholesale / retail)</option>
+            <option value="farmer" data-i18n="role-farmer-opt">Farmer (Produce seller)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center" data-i18n="btn-create-account">Create Account</button>
+        <p style="font-size:0.85rem; text-align:center; color:var(--text-secondary); margin-top:1.5rem">
+          <span data-i18n="already-registered">Already registered?</span> <a href="#" style="color:var(--accent); font-weight:600" onclick="event.preventDefault(); openModal('login-modal')" data-i18n="signin-link">Sign in here</a>
+        </p>
+      </form>
+    </div>
+
+    <!-- C. FORGOT PASSWORD RESET MODAL -->
+    <div class="modal-content glass-panel" id="forgot-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('forgot-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-key" style="color:var(--accent)"></i> <span data-i18n="modal-forgot-title">Reset Password</span></h3>
+      <form id="forgot-form">
+        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:1.2rem; text-align:center" data-i18n="forgot-instructions">Enter your email and input your new password. This dashboard simulated recovery resets it instantly.</p>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-registered-email">Registered Email</label>
+          <input type="email" class="form-control" id="forgot-email" required placeholder="name@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-new-password">New Password</label>
+          <input type="password" class="form-control" id="forgot-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center" data-i18n="btn-update-password">Update Password</button>
+      </form>
+    </div>
+
+    <!-- D. FARMER CREATE PRODUCT LISTING MODAL -->
+    <div class="modal-content glass-panel" id="sell-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('sell-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-store" style="color:var(--accent)"></i> <span data-i18n="modal-sell-title">Sell Crop Harvest</span></h3>
+      <form id="sell-product-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-crop-name">Crop Name</label>
+          <input type="text" class="form-control" name="name" required placeholder="e.g. Basmati Rice, Organic Potato">
+        </div>
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem">
+          <div>
+            <label class="form-label" data-i18n="label-price-kg">Selling Price (₹ / kg)</label>
+            <input type="number" class="form-control" name="price" required min="1" placeholder="e.g. 45">
+          </div>
+          <div>
+            <label class="form-label" data-i18n="label-qty-avail">Quantity Available (kg)</label>
+            <input type="number" class="form-control" name="quantity" required min="1" placeholder="e.g. 500">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-location">Farming Location</label>
+          <input type="text" class="form-control" name="location" required placeholder="e.g. Ludhiana, Punjab">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-contact">Farmer Contact Details</label>
+          <input type="text" class="form-control" name="contact" required placeholder="e.g. +91 99887 76655">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-image-upload">Produce Image Upload</label>
+          <input type="file" class="form-control" name="image" accept="image/*">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center" data-i18n="btn-list-crop">List Crop Instantly</button>
+      </form>
+    </div>
+
+    <!-- E. SHOPPING CART OVERLAY MODAL -->
+    <div class="modal-content glass-panel" id="cart-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('cart-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-shopping-basket" style="color:var(--accent)"></i> <span data-i18n="modal-cart-title">Your Shopping Cart</span></h3>
+      <div id="cart-items-list" style="max-height:220px; overflow-y:auto; padding-right:0.5rem">
+        <!-- Cart rows injected by app.js -->
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:1.15rem; margin-top:1.5rem; border-top: 2px solid var(--border-color); padding-top:1rem">
+        <span data-i18n="label-total-price">Total Price:</span>
+        <span id="cart-total-amount" style="color:var(--accent)">₹0</span>
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:1.5rem" onclick="handleCheckout()" data-i18n="btn-checkout">Confirm Purchase & Checkout</button>
+    </div>
+
+    <!-- F. WALLET BALANCE TOPUP MODAL -->
+    <div class="modal-content glass-panel" id="balance-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('balance-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-wallet" style="color:var(--accent)"></i> <span data-i18n="modal-balance-title">Deposit Simulated Wallet Funds</span></h3>
+      <form id="balance-form">
+        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:1.2rem; text-align:center" data-i18n="balance-instructions">This is a simulated wallet. No real credit card or bank credentials are required.</p>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-amount-rs">Amount (₹)</label>
+          <input type="number" class="form-control" id="topup-amount" required min="100" max="100000" placeholder="e.g. 5000">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center" data-i18n="btn-deposit">Deposit Funds</button>
+      </form>
+    </div>
+
+    <!-- G. CHECKOUT ADDRESS MODAL -->
+    <div class="modal-content glass-panel" id="checkout-address-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('checkout-address-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-shipping-fast" style="color:var(--accent)"></i> <span data-i18n="modal-checkout-title">Delivery Address</span></h3>
+      <form id="checkout-address-form">
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-checkout-name">Full Name</label>
+          <input type="text" class="form-control" id="checkout-buyer-name" required placeholder="e.g. Ramesh Singh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-checkout-mobile">Mobile Number</label>
+          <input type="text" class="form-control" id="checkout-buyer-mobile" required placeholder="e.g. +91 99887 76655">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="label-checkout-street">House/Street Address</label>
+          <input type="text" class="form-control" id="checkout-buyer-street" required placeholder="e.g. House No 45, Main Road">
+        </div>
+        <div class="form-group" style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem">
+          <div>
+            <label class="form-label" data-i18n="label-checkout-city">Village/City</label>
+            <input type="text" class="form-control" id="checkout-buyer-city" required placeholder="e.g. Ludhiana">
+          </div>
+          <div>
+            <label class="form-label" data-i18n="label-checkout-district">District</label>
+            <input type="text" class="form-control" id="checkout-buyer-district" required placeholder="e.g. Ludhiana">
+          </div>
+        </div>
+        <div class="form-group" style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem">
+          <div>
+            <label class="form-label" data-i18n="label-checkout-state">State</label>
+            <input type="text" class="form-control" id="checkout-buyer-state" required placeholder="e.g. Punjab">
+          </div>
+          <div>
+            <label class="form-label" data-i18n="label-checkout-pincode">Pincode</label>
+            <input type="text" class="form-control" id="checkout-buyer-pincode" required placeholder="e.g. 141001">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:1rem" data-i18n="btn-checkout">Confirm Purchase & Checkout</button>
+      </form>
+    </div>
+
+    <!-- H. ADDRESS INFO MODAL -->
+    <div class="modal-content glass-panel" id="address-info-modal" style="display:none">
+      <i class="fas fa-times modal-close" onclick="closeModal('address-info-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center" id="address-info-title-text"><i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> <span>Address Details</span></h3>
+      <div id="address-info-content" style="font-size:0.95rem; line-height:1.6; display:flex; flex-direction:column; gap:0.8rem">
+        <!-- Injected dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- I. ORDER TRACKING MODAL -->
+    <div class="modal-content glass-panel" id="order-tracking-modal" style="display:none; max-width:650px">
+      <i class="fas fa-times modal-close" onclick="closeModal('order-tracking-modal')"></i>
+      <h3 style="margin-bottom:1.5rem; text-align:center"><i class="fas fa-route" style="color:var(--accent)"></i> <span data-i18n="order-progress-title">Delivery Progress</span></h3>
+      
+      <!-- Custom visual stepper -->
+      <div class="stepper-wrapper" id="order-tracking-stepper">
+        <div class="step-item" id="step-pending">
+          <div class="step-bullet">1</div>
+          <div class="step-title" data-i18n="status-pending">Pending</div>
+        </div>
+        <div class="step-item" id="step-accepted">
+          <div class="step-bullet">2</div>
+          <div class="step-title" data-i18n="status-accepted">Accepted</div>
+        </div>
+        <div class="step-item" id="step-processing">
+          <div class="step-bullet">3</div>
+          <div class="step-title" data-i18n="status-processing">Processing</div>
+        </div>
+        <div class="step-item" id="step-shipped">
+          <div class="step-bullet">4</div>
+          <div class="step-title" data-i18n="status-shipped">Shipped</div>
+        </div>
+        <div class="step-item" id="step-out_for_delivery">
+          <div class="step-bullet">5</div>
+          <div class="step-title" data-i18n="status-out for delivery">Out for Delivery</div>
+        </div>
+        <div class="step-item" id="step-delivered">
+          <div class="step-bullet">6</div>
+          <div class="step-title" data-i18n="status-delivered">Delivered</div>
+        </div>
+      </div>
+
+      <!-- Cancelled Alert if applicable -->
+      <div id="tracking-cancelled-alert" style="display:none; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); color:#ef4444; padding:0.8rem; border-radius:8px; text-align:center; font-weight:700; margin-bottom:1.5rem">
+        <i class="fas fa-ban"></i> <span data-i18n="status-cancelled">Cancelled</span>
+      </div>
+
+      <!-- Tracking address details -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; border-top:1px solid var(--border-color); padding-top:1.5rem; margin-top:1.5rem" class="profile-grid">
+        <div>
+          <h4 style="margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem; color:var(--accent)" data-i18n="farmer-address-title">Farmer Farm Address</h4>
+          <div id="tracking-farmer-info" style="font-size:0.85rem; line-height:1.5"></div>
+        </div>
+        <div style="border-left:1px solid var(--border-color); padding-left:1.5rem" id="tracking-buyer-info-container">
+          <h4 style="margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem; color:var(--accent)" data-i18n="buyer-address-title">Buyer Delivery Address</h4>
+          <div id="tracking-buyer-info" style="font-size:0.85rem; line-height:1.5"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main Footer -->
+  <footer>
+    <p data-i18n="footer-text">&copy; 2026 Smart Agro Connect. All Rights Reserved. Empowering local farming communities worldwide.</p>
+  </footer>
+
+  <!-- Local Script -->
+  <script src="/js/translations.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

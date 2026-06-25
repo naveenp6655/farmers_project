@@ -1,0 +1,32 @@
+[
+  {
+    "_id": "60d5ec4934d399cde1aeb420",
+    "id": "60d5ec4934d399cde1aeb420",
+    "name": "Farmer Ramesh",
+    "email": "farmer@agro.com",
+    "password": "$2a$10$e/vTqfkv684UQblO.aZHhOuiDoxHdaNz2erKyppXHj.BEvz5XhKWi",
+    "role": "farmer",
+    "balance": 12400,
+    "createdAt": "2026-06-14T07:45:58.502Z"
+  },
+  {
+    "_id": "60d5ec4934d399cde1aeb421",
+    "id": "60d5ec4934d399cde1aeb421",
+    "name": "Buyer Ramesh",
+    "email": "buyer@agro.com",
+    "password": "$2a$10$e/vTqfkv684UQblO.aZHhOuiDoxHdaNz2erKyppXHj.BEvz5XhKWi",
+    "role": "buyer",
+    "balance": 45000,
+    "createdAt": "2026-06-14T07:45:58.502Z"
+  },
+  {
+    "_id": "60d5ec4934d399cde1aeb422",
+    "id": "60d5ec4934d399cde1aeb422",
+    "name": "Admin Officer",
+    "email": "admin@agro.com",
+    "password": "$2a$10$e/vTqfkv684UQblO.aZHhOuiDoxHdaNz2erKyppXHj.BEvz5XhKWi",
+    "role": "admin",
+    "balance": 100000,
+    "createdAt": "2026-06-14T07:45:58.502Z"
+  }
+]
